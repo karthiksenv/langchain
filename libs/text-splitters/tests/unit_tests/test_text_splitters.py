@@ -1922,6 +1922,20 @@ def test_experimental_markdown_syntax_text_splitter() -> None:
     assert output == expected_output
 
 
+def test_experimental_markdown_syntax_text_splitter_crlf() -> None:
+    splitter = ExperimentalMarkdownSyntaxTextSplitter(strip_headers=False)
+    text = "# Setup\r\nBefore.\r\n---\r\nAfter.\r\n```python\r\nprint(1)\r\n```\r\n"
+
+    assert splitter.split_text(text) == [
+        Document(page_content="# Setup\r\nBefore.\r\n", metadata={"Header 1": "Setup"}),
+        Document(page_content="After.\r\n", metadata={"Header 1": "Setup"}),
+        Document(
+            page_content="```python\r\nprint(1)\r\n```\r\n",
+            metadata={"Header 1": "Setup", "Code": "python"},
+        ),
+    ]
+
+
 def test_experimental_markdown_syntax_text_splitter_header_configuration() -> None:
     """Test experimental markdown syntax splitter."""
     headers_to_split_on = [("#", "Encabezamiento 1")]

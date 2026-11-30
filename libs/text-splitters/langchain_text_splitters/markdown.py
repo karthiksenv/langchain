@@ -393,9 +393,10 @@ class ExperimentalMarkdownSyntaxTextSplitter:
 
         while raw_lines:
             raw_line = raw_lines.pop(0)
-            header_match = self._match_header(raw_line)
-            code_match = self._match_code(raw_line)
-            horz_match = self._match_horz(raw_line)
+            syntax_line = raw_line.replace("\r\n", "\n")
+            header_match = self._match_header(syntax_line)
+            code_match = self._match_code(syntax_line)
+            horz_match = self._match_horz(syntax_line)
             if header_match:
                 self._complete_chunk_doc()
 
