@@ -24,6 +24,7 @@ from langchain.agents.middleware.shell_tool import (
     RedactionRule,
     ShellToolMiddleware,
 )
+from langchain.agents.middleware.steering import SteeringMiddleware
 from langchain.agents.middleware.summarization import SummarizationMiddleware, TriggerClause
 from langchain.agents.middleware.todo import TodoListMiddleware
 from langchain.agents.middleware.tool_call_limit import ToolCallLimitMiddleware
@@ -86,6 +87,7 @@ __all__ = [
     "RedactionRule",
     "Runtime",
     "ShellToolMiddleware",
+    "SteeringMiddleware",
     "SummarizationMiddleware",
     "TodoListMiddleware",
     "ToolCallLimitMiddleware",
