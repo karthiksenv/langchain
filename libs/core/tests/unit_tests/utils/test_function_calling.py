@@ -1457,6 +1457,22 @@ class TestParseGoogleDocstring:
         assert "y: the y value" in args["x"]
 
 
+def test_convert_to_openai_tool_preserves_default_title() -> None:
+    class Search(BaseModel):
+        """Search documents."""
+
+        query: str
+        filters: dict[str, Any] = Field(
+            default={"title": "Annual report", "year": 2024},
+            description="Metadata filter.",
+        )
+
+    parameters = convert_to_openai_tool(Search)["function"]["parameters"]
+    filters = parameters["properties"]["filters"]
+    assert filters["default"] == {"title": "Annual report", "year": 2024}
+    assert "title" not in filters
+
+
 def test_convert_to_openai_tool_apply_patch_passthrough() -> None:
     """Test apply_patch is passed through as an OpenAI built-in tool."""
     tool = {"type": "apply_patch"}

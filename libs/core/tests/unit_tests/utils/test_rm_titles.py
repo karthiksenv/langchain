@@ -233,3 +233,34 @@ output5 = {
 )
 def test_rm_titles(schema: dict[str, Any], output: dict[str, Any]) -> None:
     assert _rm_titles(schema) == output
+
+
+@pytest.mark.parametrize(
+    ("keyword", "value"),
+    [
+        ("default", {"nested": {"title": "Annual report"}}),
+        ("const", {"title": "Annual report"}),
+        ("examples", [{"title": "Annual report"}]),
+        ("enum", [{"title": "Annual report"}]),
+    ],
+)
+def test_rm_titles_preserves_literal_values(keyword: str, value: Any) -> None:
+    # Use the keyword as a field name as well as a keyword in its schema.
+    schema = {"properties": {keyword: {"title": "Field title", keyword: value}}}
+    assert _rm_titles(schema) == {"properties": {keyword: {keyword: value}}}
+
+
+@pytest.mark.parametrize(
+    "keyword",
+    [
+        "properties",
+        "patternProperties",
+        "dependentSchemas",
+        "dependencies",
+        "$defs",
+        "definitions",
+    ],
+)
+def test_rm_titles_preserves_schema_names(keyword: str) -> None:
+    schema = {keyword: {"default": {"title": "Default", "type": "string"}}}
+    assert _rm_titles(schema) == {keyword: {"default": {"type": "string"}}}

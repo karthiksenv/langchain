@@ -84,36 +84,30 @@ class ToolDescription(TypedDict):
     """The function description."""
 
 
-def _rm_titles(kv: dict[str, Any], prev_key: str = "") -> dict[str, Any]:
-    """Recursively removes `'title'` fields from a JSON schema dictionary.
-
-    Remove `'title'` fields from the input JSON schema dictionary,
-    except when a `'title'` appears within a property definition under `'properties'`.
-
-    Args:
-        kv: The input JSON schema as a dictionary.
-        prev_key: The key from the parent dictionary, used to identify context.
-
-    Returns:
-        A new dictionary with appropriate `'title'` fields removed.
-    """
+def _rm_titles(kv: dict[str, Any]) -> dict[str, Any]:
+    """Remove schema titles while preserving field names and literal values."""
     new_kv = {}
 
     for k, v in kv.items():
         if k == "title":
-            # If the value is a nested dict and part of a property under "properties",
-            # preserve the title but continue recursion
-            if isinstance(v, dict) and prev_key == "properties":
-                new_kv[k] = _rm_titles(v, k)
-            else:
-                # Otherwise, remove this "title" key
-                continue
-        elif isinstance(v, dict):
-            # Recurse into nested dictionaries
-            new_kv[k] = _rm_titles(v, k)
-        else:
-            # Leave non-dict values untouched
+            continue
+        if not isinstance(v, dict) or k in {"default", "const", "enum", "examples"}:
             new_kv[k] = v
+        elif k in {
+            "properties",
+            "patternProperties",
+            "dependentSchemas",
+            "dependencies",
+            "$defs",
+            "definitions",
+        }:
+            # These keys map names to schemas. A name can itself be a schema keyword.
+            new_kv[k] = {
+                name: _rm_titles(schema) if isinstance(schema, dict) else schema
+                for name, schema in v.items()
+            }
+        else:
+            new_kv[k] = _rm_titles(v)
 
     return new_kv
 
